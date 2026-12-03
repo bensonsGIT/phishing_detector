@@ -6,33 +6,46 @@ from phish_detector import analyze, extract_parts, parse_eml, parse_pasted
 
 COLORS = {
     "LIKELY PHISHING": "#c0392b",
-    "SUSPICIOUS": "#e67e22",
-    "LIKELY LEGITIMATE": "#27ae60",
+    "SUSPICIOUS": "#d35400",
+    "LIKELY LEGITIMATE": "#1e8449",
 }
+
+
+BG = "#f5f5f5"
+FG = "#1e1e1e"
+FIELD_BG = "#ffffff"
+BORDER = "#d0d0d0"
+TEXT_STYLE = dict(
+    bg=FIELD_BG, fg=FG, insertbackground=FG, selectbackground="#b3d7ff", selectforeground=FG,
+    highlightthickness=1, highlightbackground=BORDER, highlightcolor="#7aa7e0", relief="flat",
+)
 
 
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Phishing Email Detector")
-        self.geometry("700x600")
+        self.geometry("800x800")
+        self.configure(bg=BG)
 
-        tk.Label(self, text="Paste an email (raw source or just the body), or open an .eml file:").pack(
-            anchor="w", padx=10, pady=(10, 0)
-        )
-        self.input_box = scrolledtext.ScrolledText(self, height=15, wrap="word")
+        tk.Label(
+            self, text="Paste an email (raw source or just the body), or open an .eml file:", bg=BG, fg=FG
+        ).pack(anchor="w", padx=10, pady=(10, 0))
+        self.input_box = scrolledtext.ScrolledText(self, height=15, wrap="word", **TEXT_STYLE)
         self.input_box.pack(fill="both", expand=True, padx=10, pady=5)
 
-        buttons = tk.Frame(self)
-        buttons.pack(pady=5)
-        tk.Button(buttons, text="Open .eml...", command=self.open_file).pack(side="left", padx=5)
-        tk.Button(buttons, text="Analyze", command=self.run_analysis).pack(side="left", padx=5)
-        tk.Button(buttons, text="Clear", command=self.clear).pack(side="left", padx=5)
+        buttons = tk.Frame(self, bg=BG)
+        buttons.pack(pady=10)
+        for text, cmd in (("Open .eml...", self.open_file), ("Analyze", self.run_analysis), ("Clear", self.clear)):
+            tk.Button(
+                buttons, text=text, command=cmd, bg=BG, fg=FG, highlightbackground=BG,
+                activebackground=BORDER, activeforeground=FG,
+            ).pack(side="left", padx=5)
 
-        self.verdict_label = tk.Label(self, text="", font=("Helvetica", 18, "bold"))
+        self.verdict_label = tk.Label(self, text="", font=("Helvetica", 18, "bold"), bg=BG)
         self.verdict_label.pack(pady=(10, 0))
 
-        self.reasons_box = scrolledtext.ScrolledText(self, height=8, wrap="word", state="disabled")
+        self.reasons_box = scrolledtext.ScrolledText(self, height=8, wrap="word", state="disabled", **TEXT_STYLE)
         self.reasons_box.pack(fill="both", expand=True, padx=10, pady=10)
 
     def open_file(self):
